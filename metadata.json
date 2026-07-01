@@ -1,0 +1,6 @@
+{
+  "name": "The Language Constellation",
+  "description": "An interactive, immersive 3D digital art space where human languages exist as a living neural ecosystem connected by shared meanings, emotions, and collective intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
