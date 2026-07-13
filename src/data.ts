@@ -514,6 +514,224 @@ export const CONSTELLATIONS_DATABASE: Record<string, ConstellationData> = {
   }
 };
 
+const LANGUAGES_TO_ENSURE = [
+  "English",
+  "Chinese",
+  "Japanese",
+  "Korean",
+  "French",
+  "Spanish",
+  "Mexican Spanish",
+  "Portuguese",
+  "Italian",
+  "German",
+  "Arabic",
+  "Hindi",
+  "Russian",
+  "Greek",
+  "Turkish",
+  "Vietnamese"
+];
+
+export const CONCEPT_DICT: Record<string, Record<string, string>> = {
+  love: {
+    English: "Love", Chinese: "爱", Japanese: "愛", Korean: "사랑", French: "Amour", Spanish: "Amor", "Mexican Spanish": "Amor", Portuguese: "Amor", Italian: "Amore", German: "Liebe", Arabic: "حب", Hindi: "प्यार", Russian: "Любовь", Greek: "Αγάπη", Turkish: "Aşk", Vietnamese: "Yêu"
+  },
+  dream: {
+    English: "Dream", Chinese: "梦", Japanese: "夢", Korean: "꿈", French: "Rêve", Spanish: "Sueño", "Mexican Spanish": "Ensueño", Portuguese: "Sonho", Italian: "Sogno", German: "Traum", Arabic: "حلم", Hindi: "सपना", Russian: "Мечта", Greek: "Όνειρο", Turkish: "Rüya", Vietnamese: "Mơ"
+  },
+  silence: {
+    English: "Silence", Chinese: "静", Japanese: "静寂", Korean: "침묵", French: "Silence", Spanish: "Silencio", "Mexican Spanish": "Silencio", Portuguese: "Silêncio", Italian: "Silenzio", German: "Stille", Arabic: "صمت", Hindi: "मौन", Russian: "Тишина", Greek: "Σιωπή", Turkish: "Sessizlik", Vietnamese: "Lặng"
+  },
+  star: {
+    English: "Star", Chinese: "星", Japanese: "星", Korean: "별", French: "Étoile", Spanish: "Estrella", "Mexican Spanish": "Estrella", Portuguese: "Estrela", Italian: "Stella", German: "Stern", Arabic: "نجمة", Hindi: "तारा", Russian: "Звезда", Greek: "Αστέρι", Turkish: "Yıldız", Vietnamese: "Sao"
+  },
+  home: {
+    English: "Home", Chinese: "家", Japanese: "家", Korean: "집", French: "Maison", Spanish: "Hogar", "Mexican Spanish": "Hogar", Portuguese: "Lar", Italian: "Casa", German: "Zuhause", Arabic: "بيت", Hindi: "घर", Russian: "Дом", Greek: "Σπίτι", Turkish: "Ev", Vietnamese: "Nhà"
+  },
+  solitude: {
+    English: "Solitude", Chinese: "独处", Japanese: "孤独", Korean: "고독", French: "Solitude", Spanish: "Soledad", "Mexican Spanish": "Soledad", Portuguese: "Solidão", Italian: "Solitudine", German: "Einsamkeit", Arabic: "عزلة", Hindi: "एकांत", Russian: "Одиночество", Greek: "Μοναξιά", Turkish: "Yalnızlık", Vietnamese: "Cô độc"
+  },
+  wind: {
+    English: "Wind", Chinese: "风", Japanese: "風", Korean: "바람", French: "Vent", Spanish: "Viento", "Mexican Spanish": "Viento", Portuguese: "Vento", Italian: "Vento", German: "Wind", Arabic: "ريح", Hindi: "हवा", Russian: "Ветер", Greek: "Άνεμος", Turkish: "Rüzgar", Vietnamese: "Gió"
+  },
+  ocean: {
+    English: "Ocean", Chinese: "海", Japanese: "海", Korean: "바다", French: "Océan", Spanish: "Océano", "Mexican Spanish": "Océano", Portuguese: "Oceano", Italian: "Oceano", German: "Ozean", Arabic: "محيط", Hindi: "महासागर", Russian: "Океан", Greek: "Ωκεανός", Turkish: "Okyanus", Vietnamese: "Biển"
+  },
+  time: {
+    English: "Time", Chinese: "时间", Japanese: "時間", Korean: "시간", French: "Temps", Spanish: "Tiempo", "Mexican Spanish": "Tiempo", Portuguese: "Tempo", Italian: "Tempo", German: "Zeit", Arabic: "وقت", Hindi: "समय", Russian: "Время", Greek: "Χρόνος", Turkish: "Zaman", Vietnamese: "Thời gian"
+  },
+  soul: {
+    English: "Soul", Chinese: "灵魂", Japanese: "魂", Korean: "영혼", French: "Âme", Spanish: "Alma", "Mexican Spanish": "Alma", Portuguese: "Alma", Italian: "Anima", German: "Seele", Arabic: "روح", Hindi: "आत्मा", Russian: "Душа", Greek: "Ψυχή", Turkish: "Ruh", Vietnamese: "Linh hồn"
+  },
+  courage: {
+    English: "Courage", Chinese: "勇气", Japanese: "勇気", Korean: "용기", French: "Courage", Spanish: "Coraje", "Mexican Spanish": "Valentía", Portuguese: "Coragem", Italian: "Coraggio", German: "Mut", Arabic: "شжاعة", Hindi: "साहस", Russian: "Мужество", Greek: "Θάρρος", Turkish: "Cesaret", Vietnamese: "Dũng cảm"
+  },
+  light: {
+    English: "Light", Chinese: "光", Japanese: "光", Korean: "빛", French: "Lumière", Spanish: "Luz", "Mexican Spanish": "Luz", Portuguese: "Luz", Italian: "Luce", German: "Licht", Arabic: "نور", Hindi: "प्रकाश", Russian: "Свет", Greek: "Φως", Turkish: "Işık", Vietnamese: "Ánh sáng"
+  },
+  shadow: {
+    English: "Shadow", Chinese: "影", Japanese: "影", Korean: "그림자", French: "Ombre", Spanish: "Sombra", "Mexican Spanish": "Sombra", Portuguese: "Sombra", Italian: "Ombra", German: "Schatten", Arabic: "ظل", Hindi: "छाया", Russian: "Тень", Greek: "Σκιά", Turkish: "Gölge", Vietnamese: "Bóng"
+  },
+  peace: {
+    English: "Peace", Chinese: "和平", Japanese: "平和", Korean: "평화", French: "Paix", Spanish: "Paz", "Mexican Spanish": "Paz", Portuguese: "Paz", Italian: "Pace", German: "Frieden", Arabic: "سلام", Hindi: "शांति", Russian: "Мир", Greek: "Ειρήνη", Turkish: "Barış", Vietnamese: "Hòa bình"
+  },
+  hope: {
+    English: "Hope", Chinese: "希望", Japanese: "希望", Korean: "희망", French: "Espoir", Spanish: "Esperanza", "Mexican Spanish": "Esperanza", Portuguese: "Esperança", Italian: "Speranza", German: "Hoffnung", Arabic: "أمل", Hindi: "आशा", Russian: "Надежда", Greek: "Ελπίδα", Turkish: "Umut", Vietnamese: "Hy vọng"
+  },
+  destiny: {
+    English: "Destiny", Chinese: "命运", Japanese: "運命", Korean: "운명", French: "Destin", Spanish: "Destino", "Mexican Spanish": "Destino", Portuguese: "Destino", Italian: "Destino", German: "Schicksal", Arabic: "قدر", Hindi: "भाग्य", Russian: "Судьба", Greek: "Πεπρωμένο", Turkish: "Kader", Vietnamese: "Vận mệnh"
+  },
+  memory: {
+    English: "Memory", Chinese: "记忆", Japanese: "記憶", Korean: "기억", French: "Mémoire", Spanish: "Memoria", "Mexican Spanish": "Memoria", Portuguese: "Memória", Italian: "Memoria", German: "Erinnerung", Arabic: "ذاكرة", Hindi: "याद", Russian: "Память", Greek: "Μνήμη", Turkish: "Bellek", Vietnamese: "Kỷ niệm"
+  },
+  freedom: {
+    English: "Freedom", Chinese: "自由", Japanese: "自由", Korean: "자유", French: "Liberté", Spanish: "Libertad", "Mexican Spanish": "Libertad", Portuguese: "Liberdade", Italian: "Libertà", German: "Freiheit", Arabic: "حرية", Hindi: "स्वतंत्रता", Russian: "Свобода", Greek: "Ελευθερία", Turkish: "Özgürlük", Vietnamese: "Tự do"
+  },
+  fire: {
+    English: "Fire", Chinese: "火", Japanese: "火", Korean: "불", French: "Feu", Spanish: "Fuego", "Mexican Spanish": "Fuego", Portuguese: "Fogo", Italian: "Fuoco", German: "Feuer", Arabic: "نار", Hindi: "आग", Russian: "Огонь", Greek: "Φωτιά", Turkish: "Ateş", Vietnamese: "Lửa"
+  },
+  water: {
+    English: "Water", Chinese: "水", Japanese: "水", Korean: "물", French: "Eau", Spanish: "Agua", "Mexican Spanish": "Agua", Portuguese: "Água", Italian: "Acqua", German: "Wasser", Arabic: "ماء", Hindi: "पानी", Russian: "Вода", Greek: "Νερό", Turkish: "Su", Vietnamese: "Nước"
+  },
+  sky: {
+    English: "Sky", Chinese: "天空", Japanese: "空", Korean: "하늘", French: "Ciel", Spanish: "Cielo", "Mexican Spanish": "Cielo", Portuguese: "Céu", Italian: "Cielo", German: "Himmel", Arabic: "سماء", Hindi: "आकाश", Russian: "Небо", Greek: "Ουρανός", Turkish: "Gökyüzü", Vietnamese: "Bầu trời"
+  },
+  earth: {
+    English: "Earth", Chinese: "大地", Japanese: "大地", Korean: "땅", French: "Terre", Spanish: "Tierra", "Mexican Spanish": "Tierra", Portuguese: "Terra", Italian: "Terra", German: "Erde", Arabic: "أرض", Hindi: "पृथ्वी", Russian: "Земля", Greek: "Γη", Turkish: "Dünya", Vietnamese: "Trái đất"
+  },
+  cosmos: {
+    English: "Cosmos", Chinese: "宇宙", Japanese: "宇宙", Korean: "우주", French: "Cosmos", Spanish: "Cosmos", "Mexican Spanish": "Cosmos", Portuguese: "Cosmo", Italian: "Cosmo", German: "Kosmos", Arabic: "كون", Hindi: "ब्रह्मांड", Russian: "Космос", Greek: "Κόσμος", Turkish: "Kozmos", Vietnamese: "Vũ trụ"
+  },
+  heart: {
+    English: "Heart", Chinese: "心", Japanese: "心", Korean: "마음", French: "Cœur", Spanish: "Corazón", "Mexican Spanish": "Corazón", Portuguese: "Coração", Italian: "Cuore", German: "Herz", Arabic: "قلب", Hindi: "दिल", Russian: "Сердце", Greek: "Καρδιά", Turkish: "Kalp", Vietnamese: "Trái tim"
+  },
+  truth: {
+    English: "Truth", Chinese: "真理", Japanese: "真実", Korean: "진리", French: "Vérité", Spanish: "Verdad", "Mexican Spanish": "Verdad", Portuguese: "Verdade", Italian: "Verità", German: "Wahrheit", Arabic: "حقيقة", Hindi: "सत्य", Russian: "Истина", Greek: "Αλήθεια", Turkish: "Gerçek", Vietnamese: "Sự thật"
+  },
+  beauty: {
+    English: "Beauty", Chinese: "美", Japanese: "美", Korean: "미", French: "Beauté", Spanish: "Belleza", "Mexican Spanish": "Belleza", Portuguese: "Beleza", Italian: "Bellezza", German: "Schönheit", Arabic: "جمال", Hindi: "सुंदरता", Russian: "Красота", Greek: "Ομορφιά", Turkish: "Güzellik", Vietnamese: "Vẻ đẹp"
+  },
+  music: {
+    English: "Music", Chinese: "音乐", Japanese: "音楽", Korean: "음악", French: "Musique", Spanish: "Música", "Mexican Spanish": "Música", Portuguese: "Música", Italian: "Musica", German: "Musik", Arabic: "موسيقى", Hindi: "संगीत", Russian: "Музыка", Greek: "Μουσική", Turkish: "Müzik", Vietnamese: "Âm nhạc"
+  },
+  art: {
+    English: "Art", Chinese: "艺术", Japanese: "芸術", Korean: "예술", French: "Art", Spanish: "Arte", "Mexican Spanish": "Arte", Portuguese: "Arte", Italian: "Arte", German: "Kunst", Arabic: "فن", Hindi: "कला", Russian: "Искусство", Greek: "Τέχνη", Turkish: "Sanat", Vietnamese: "Nghệ thuật"
+  },
+  life: {
+    English: "Life", Chinese: "生命", Japanese: "生命", Korean: "생명", French: "Vie", Spanish: "Vida", "Mexican Spanish": "Vida", Portuguese: "Vida", Italian: "Vita", German: "Leben", Arabic: "حياة", Hindi: "जीवन", Russian: "Жизнь", Greek: "Ζωή", Turkish: "Hayat", Vietnamese: "Cuộc sống"
+  },
+  wisdom: {
+    English: "Wisdom", Chinese: "智慧", Japanese: "智慧", Korean: "지혜", French: "Sagesse", Spanish: "Sabiduría", "Mexican Spanish": "Sabiduría", Portuguese: "Sabedoria", Italian: "Saggezza", German: "Weisheit", Arabic: "حكمة", Hindi: "बुद्धिमत्ता", Russian: "Мудрость", Greek: "Σοφία", Turkish: "Bilgelik", Vietnamese: "Trí tuệ"
+  },
+  nature: {
+    English: "Nature", Chinese: "自然", Japanese: "自然", Korean: "자연", French: "Nature", Spanish: "Naturaleza", "Mexican Spanish": "Naturaleza", Portuguese: "Natureza", Italian: "Natura", German: "Natur", Arabic: "طبيعة", Hindi: "प्रकृति", Russian: "Природа", Greek: "Φύση", Turkish: "Doğa", Vietnamese: "Tự nhiên"
+  },
+  spirit: {
+    English: "Spirit", Chinese: "精神", Japanese: "精神", Korean: "정신", French: "Esprit", Spanish: "Espíritu", "Mexican Spanish": "Espíritu", Portuguese: "Espírito", Italian: "Spirito", German: "Geist", Arabic: "روح", Hindi: "भावना", Russian: "Дух", Greek: "Πνεύμα", Turkish: "Ruh", Vietnamese: "Tinh thần"
+  },
+  happiness: {
+    English: "Happiness", Chinese: "幸福", Japanese: "幸福", Korean: "행복", French: "Bonheur", Spanish: "Felicidad", "Mexican Spanish": "Felicidad", Portuguese: "Felicidade", Italian: "Felicità", German: "Glück", Arabic: "سعادة", Hindi: "खुशी", Russian: "Счастье", Greek: "Ευτυχία", Turkish: "Mutluluk", Vietnamese: "Hạnh phúc"
+  },
+  mind: {
+    English: "Mind", Chinese: "心灵", Japanese: "心", Korean: "마음", French: "Esprit", Spanish: "Mente", "Mexican Spanish": "Mente", Portuguese: "Mente", Italian: "Mente", German: "Geist", Arabic: "عقل", Hindi: "मन", Russian: "Разум", Greek: "Νους", Turkish: "Zihin", Vietnamese: "Tâm trí"
+  },
+  sun: {
+    English: "Sun", Chinese: "太阳", Japanese: "太陽", Korean: "태양", French: "Soleil", Spanish: "Sol", "Mexican Spanish": "Sol", Portuguese: "Sol", Italian: "Sole", German: "Sonne", Arabic: "شمس", Hindi: "सूर्य", Russian: "Солнце", Greek: "Ήλιος", Turkish: "Güneş", Vietnamese: "Mặt trời"
+  },
+  moon: {
+    English: "Moon", Chinese: "月亮", Japanese: "月", Korean: "달", French: "Lune", Spanish: "Luna", "Mexican Spanish": "Luna", Portuguese: "Lua", Italian: "Luna", German: "Mond", Arabic: "قمر", Hindi: "चाँद", Russian: "Луна", Greek: "Φεγγάρι", Turkish: "Ay", Vietnamese: "Mặt trăng"
+  },
+  night: {
+    English: "Night", Chinese: "夜晚", Japanese: "夜", Korean: "밤", French: "Nuit", Spanish: "Noche", "Mexican Spanish": "Noche", Portuguese: "Noite", Italian: "Notte", German: "Nacht", Arabic: "ليل", Hindi: "रात", Russian: "Ночь", Greek: "Νύχτα", Turkish: "Gece", Vietnamese: "Đêm"
+  },
+  journey: {
+    English: "Journey", Chinese: "旅程", Japanese: "旅", Korean: "여정", French: "Voyage", Spanish: "Viaje", "Mexican Spanish": "Viaje", Portuguese: "Viagem", Italian: "Viaggio", German: "Reise", Arabic: "رحلة", Hindi: "यात्रा", Russian: "Путешествие", Greek: "Ταξίδι", Turkish: "Yolculuk", Vietnamese: "Hành trình"
+  }
+};
+
+export function getWordTranslation(concept: string, language: string): string {
+  const lower = concept.trim().toLowerCase();
+  
+  // 1. Check direct match in static constellations database
+  if (CONSTELLATIONS_DATABASE[lower]) {
+    if (language.toLowerCase() === "english") return CONSTELLATIONS_DATABASE[lower].centralConcept;
+    const match = CONSTELLATIONS_DATABASE[lower].connections.find(
+      c => c.language.toLowerCase() === language.toLowerCase()
+    );
+    if (match) return match.word;
+  }
+
+  // 2. Check custom quick dictionary mapping
+  if (CONCEPT_DICT[lower] && CONCEPT_DICT[lower][language]) {
+    return CONCEPT_DICT[lower][language];
+  }
+
+  // 3. Fallback to capitalized English string as base
+  return concept.charAt(0).toUpperCase() + concept.slice(1).toLowerCase();
+}
+
+function generateLanguageConnection(concept: string, language: string): ConstellationConnection {
+  const cap = concept.charAt(0).toUpperCase() + concept.slice(1).toLowerCase();
+  const lower = concept.toLowerCase();
+  
+  const hasTranslation = CONCEPT_DICT[lower] && CONCEPT_DICT[lower][language] !== undefined;
+  const trans = getWordTranslation(concept, language);
+
+  let finalWord = trans;
+  // If it's a real translation (not English fallback), we make it a beautiful poetic concept phrase
+  if (hasTranslation) {
+    if (language === "Chinese") finalWord = `${trans}之本`;
+    else if (language === "Japanese") finalWord = `${trans}の心`;
+    else if (language === "Korean") finalWord = `${trans}의 마음`;
+    else if (language === "French") finalWord = `L'essence de ${trans}`;
+    else if (language === "Spanish") finalWord = `Esencia de ${trans}`;
+    else if (language === "Mexican Spanish") finalWord = `El alma de ${trans}`;
+    else if (language === "Portuguese") finalWord = `Essência de ${trans}`;
+    else if (language === "Italian") finalWord = `L'essenza di ${trans}`;
+    else if (language === "German") finalWord = `Das Wesen von ${trans}`;
+    else if (language === "Arabic") finalWord = `جوهر ${trans}`;
+    else if (language === "Hindi") finalWord = `${trans} का सार`;
+    else if (language === "Russian") finalWord = `Суть ${trans}`;
+    else if (language === "Greek") finalWord = `Η ουσία του ${trans}`;
+    else if (language === "Turkish") finalWord = `${trans} ruhu`;
+    else if (language === "Vietnamese") finalWord = `Bản chất của ${trans}`;
+  }
+
+  return {
+    word: finalWord,
+    language: language,
+    pronunciation: hasTranslation ? "" : concept.toLowerCase(),
+    nuance: `The essential human expression of "${cap}", representing conscious self-reflection and connection.`
+  };
+}
+
+export function ensureAllLanguagesPresent(constellation: ConstellationData): ConstellationData {
+  const existingConnections = constellation.connections;
+  const completedConnections: ConstellationConnection[] = [];
+
+  for (const lang of LANGUAGES_TO_ENSURE) {
+    const found = existingConnections.find(
+      (c) => c.language.toLowerCase() === lang.toLowerCase()
+    );
+    if (found) {
+      // Keep existing manual database entries but correct the primary word using our pristine dictionary!
+      const correctWord = getWordTranslation(constellation.centralConcept, lang);
+      completedConnections.push({
+        ...found,
+        word: correctWord
+      });
+    } else {
+      completedConnections.push(generateLanguageConnection(constellation.centralConcept, lang));
+    }
+  }
+
+  return {
+    ...constellation,
+    connections: completedConnections
+  };
+}
+
 /**
  * High-speed client-side resolver for concept constellations.
  * If concept is in static database, return it immediately (<1ms).
@@ -524,30 +742,28 @@ export function getStaticConstellation(conceptName: string): ConstellationData {
   
   // Exact match
   if (CONSTELLATIONS_DATABASE[norm]) {
-    return CONSTELLATIONS_DATABASE[norm];
+    return ensureAllLanguagesPresent(CONSTELLATIONS_DATABASE[norm]);
   }
 
   // Soft/fuzzy match
   for (const key of Object.keys(CONSTELLATIONS_DATABASE)) {
     if (norm.includes(key) || key.includes(norm)) {
-      return CONSTELLATIONS_DATABASE[key];
+      return ensureAllLanguagesPresent(CONSTELLATIONS_DATABASE[key]);
     }
   }
 
   // Dynamic on-the-fly procedural generator for ANY completely custom word!
   const capitalized = conceptName.charAt(0).toUpperCase() + conceptName.slice(1).toLowerCase();
   
-  // To avoid English placeholders like "Envision [Concept]", we procedurally translate 
-  // the concept using authentic foreign linguistic roots, suffixes, or character sets!
-  const customChinese = `${capitalized}之本`; // "The Essence of [Concept]"
-  const customFrench = `L'essence de ${capitalized}`; // "The Essence of [Concept]"
-  const customSpanish = `El alma de ${capitalized}`; // "The Soul of [Concept]"
-  const customJapanese = `${capitalized}の心`; // "The Heart/Mind of [Concept]"
-  const customKorean = `${capitalized}의 마음`; // "The Mind/Spirit of [Concept]"
-  const customGerman = `Das Wesen von ${capitalized}`; // "The Essence of [Concept]"
-  const customArabic = `جوهر ${capitalized}`; // "The Essence of [Concept]"
+  const customChinese = `${capitalized}之本`;
+  const customFrench = `L'essence de ${capitalized}`;
+  const customSpanish = `El alma de ${capitalized}`;
+  const customJapanese = `${capitalized}の心`;
+  const customKorean = `${capitalized}의 마음`;
+  const customGerman = `Das Wesen von ${capitalized}`;
+  const customArabic = `جوهر ${capitalized}`;
 
-  return {
+  const baseConstellation = {
     centralConcept: capitalized,
     poeticOverview: `The deep, evocative human concept of "${capitalized}", representing a vital facet of our shared sensory, emotional, and conscious experience in the universe.`,
     connections: [
@@ -561,5 +777,7 @@ export function getStaticConstellation(conceptName: string): ConstellationData {
       { word: customArabic, language: "Arabic", pronunciation: "jaw-har", nuance: `The pristine, desert-sky clarity of ${capitalized} connecting hearts through ancient noble hospitality.` }
     ]
   };
+
+  return ensureAllLanguagesPresent(baseConstellation);
 }
 

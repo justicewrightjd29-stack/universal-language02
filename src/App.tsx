@@ -1,6 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Sparkles, ZoomIn, ZoomOut, RotateCcw, Search, Globe, ChevronRight, Volume2, HelpCircle, Activity, Info, X } from "lucide-react";
-import { GALAXY_WORDS, CONSTELLATIONS_DATABASE, getStaticConstellation } from "./data";
+import { Sparkles, ZoomIn, ZoomOut, RotateCcw, Search, Globe, ChevronRight, Volume2, HelpCircle, Activity, Info, X, Brain } from "lucide-react";
+import { GALAXY_WORDS, CONSTELLATIONS_DATABASE, getStaticConstellation, getWordTranslation } from "./data";
+
+
+const AVAILABLE_LANGUAGES = [
+  { code: "English", label: "English / 英文", abbrev: "EN" },
+  { code: "Chinese", label: "Chinese / 中文", abbrev: "ZH" },
+  { code: "Japanese", label: "Japanese / 日本語", abbrev: "JA" },
+  { code: "Korean", label: "Korean / 한국어", abbrev: "KO" },
+  { code: "French", label: "French / Français", abbrev: "FR" },
+  { code: "Spanish", label: "Spanish / Español", abbrev: "ES" },
+  { code: "Mexican Spanish", label: "Mexican Spanish / Español (Mex)", abbrev: "MX" },
+  { code: "Portuguese", label: "Portuguese / Português", abbrev: "PT" },
+  { code: "Italian", label: "Italian / Italiano", abbrev: "IT" },
+  { code: "German", label: "German / Deutsch", abbrev: "DE" },
+  { code: "Arabic", label: "Arabic / العربية", abbrev: "AR" },
+  { code: "Hindi", label: "Hindi / हिन्दी", abbrev: "HI" },
+  { code: "Russian", label: "Russian / Русский", abbrev: "RU" },
+  { code: "Greek", label: "Greek / Ελληνικά", abbrev: "EL" },
+  { code: "Turkish", label: "Turkish / Türkçe", abbrev: "TR" },
+  { code: "Vietnamese", label: "Vietnamese / Tiếng Việt", abbrev: "VI" }
+];
 
 
 interface WordNode {
@@ -66,9 +86,140 @@ export default function App() {
   
   // Constellation Semantic States
   const [activeConcept, setActiveConcept] = useState<string>("Love");
+  const [centerLanguage, setCenterLanguage] = useState<string>("English");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [constellation, setConstellation] = useState<ConstellationData | null>(null);
   const [systemLogs, setSystemLogs] = useState<string>("NEURAL CORE ONLINE // STANDBY");
+
+  const getCentralWord = () => {
+    if (!constellation) return activeConcept;
+    if (centerLanguage.toLowerCase() === "english") {
+      return constellation.centralConcept;
+    }
+    const matched = constellation.connections.find(
+      (conn) => conn.language.toLowerCase() === centerLanguage.toLowerCase()
+    );
+    return matched ? matched.word : constellation.centralConcept;
+  };
+
+  // Memory Mode state (defaulting to true as requested by user to show off memory features)
+  const [isMemoryMode, setIsMemoryMode] = useState<boolean>(() => {
+    return localStorage.getItem("semantix_memory_mode") !== "false";
+  });
+
+  const [memoryConcepts, setMemoryConcepts] = useState<string[]>(() => {
+    const saved = localStorage.getItem("semantix_memory_concepts");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch (e) {
+        console.error("Failed to parse memory concepts:", e);
+      }
+    }
+    return ["love", "dream", "silence", "star", "home"];
+  });
+
+  // Helper to generate a stable pseudo-random offset based on a string for stable rendering
+  const getStableOffset = (str: string, index: number) => {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const seed1 = Math.abs(Math.sin(hash + index)) % 1;
+    const seed2 = Math.abs(Math.cos(hash + index * 1.5)) % 1;
+    return { seed1, seed2 };
+  };
+
+  const buildAllNodes = (
+    activeConceptName: string, 
+    activeConstellationData: ConstellationData | null,
+    currentMemoryConcepts: string[],
+    isMemory: boolean
+  ) => {
+    const baseNodes: WordNode[] = [];
+    const glowColors = ["#ff5e7e", "#4cc9f0", "#72efdd", "#ffd166", "#fb8500", "#b388ff", "#ffd166", "#48cae4"];
+    
+    // We want to map each of the original concepts in GALAXY_WORDS to the remembered memory concepts
+    const defaultConcepts = ["love", "dream", "silence", "star", "home", "solitude", "wind", "ocean", "time", "soul", "courage"];
+    
+    GALAXY_WORDS.forEach((w) => {
+      const defaultConceptLower = w.concept.toLowerCase();
+      const conceptIndex = defaultConcepts.indexOf(defaultConceptLower);
+      
+      let finalConcept = defaultConceptLower;
+      if (isMemory && conceptIndex !== -1 && conceptIndex < currentMemoryConcepts.length) {
+        finalConcept = currentMemoryConcepts[conceptIndex].toLowerCase();
+      }
+      
+      // Determine the correct word translation based on our new getWordTranslation helper
+      const translatedWord = getWordTranslation(finalConcept, w.language);
+      const isActivated = finalConcept === activeConceptName.toLowerCase();
+      
+      baseNodes.push({
+        id: `gal-${w.id}`,
+        word: translatedWord,
+        language: w.language,
+        concept: finalConcept,
+        x: w.x,
+        y: w.y,
+        r: w.r,
+        glow: w.glow,
+        opacity: isActivated ? 0.95 : 0.6,
+        pulsePhase: w.id.charCodeAt(0) + Math.random(),
+        isActivated: isActivated
+      });
+    });
+
+    // 2. Add any active concept connections that are not already present in GALAXY_WORDS as active nodes in a beautiful circle/ring around the center
+    if (activeConstellationData) {
+      activeConstellationData.connections.forEach((conn, index) => {
+        // Check if there is already an activated node for this language in baseNodes
+        const exists = baseNodes.find(n => n.isActivated && n.language.toLowerCase() === conn.language.toLowerCase());
+        if (!exists) {
+          const angle = (index / activeConstellationData.connections.length) * Math.PI * 2;
+          const radius = 140 + (index % 2 === 0 ? 0 : 25);
+          baseNodes.push({
+            id: `active-${activeConstellationData.centralConcept}-${conn.language}-${index}`,
+            word: conn.word,
+            language: conn.language,
+            concept: activeConceptName.toLowerCase(),
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            r: 21 + (index % 3) * 3,
+            glow: glowColors[index % glowColors.length],
+            opacity: 0.95,
+            pulsePhase: Math.random() * Math.PI * 2,
+            isActivated: true
+          });
+        } else {
+          exists.opacity = 0.95;
+          exists.isActivated = true;
+          // Synchronize the connection word
+          exists.word = conn.word;
+        }
+      });
+    }
+
+    return baseNodes;
+  };
+
+  const mergeNodes = (prev: WordNode[], next: WordNode[]) => {
+    return next.map(n => {
+      const match = prev.find(p => p.id === n.id || (p.word === n.word && p.language === n.language && p.concept === n.concept));
+      if (match) {
+        return {
+          ...n,
+          currentX: match.currentX !== undefined ? match.currentX : n.x,
+          currentY: match.currentY !== undefined ? match.currentY : n.y,
+          opacity: match.opacity !== undefined ? match.opacity : n.opacity
+        };
+      }
+      return n;
+    });
+  };
 
   // Local collection of nodes inside the galaxy simulation
   const [nodes, setNodes] = useState<WordNode[]>([]);
@@ -141,19 +292,26 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Load initial seed galaxy mapping from local static asset instantly
+  // Reactive Effect 1: Automatically add active concept to the list of explored memory concepts
   useEffect(() => {
-    const loadedNodes = GALAXY_WORDS.map((w) => ({
-      ...w,
-      currentX: w.x,
-      currentY: w.y,
-      opacity: 0.75,
-      pulsePhase: Math.random() * Math.PI * 2,
-      isActivated: w.concept === "love" // Activate love concept initially
-    }));
-    setNodes(loadedNodes);
-    setSystemLogs("NEURAL CORE ACTIVE // ALL SYSTEMS SYNCED");
-  }, []);
+    if (!activeConcept) return;
+    const cleaned = activeConcept.trim().toLowerCase();
+    setMemoryConcepts(prev => {
+      const filtered = prev.filter(c => c.toLowerCase() !== cleaned);
+      const updated = [cleaned, ...filtered].slice(0, 6);
+      localStorage.setItem("semantix_memory_concepts", JSON.stringify(updated));
+      return updated;
+    });
+  }, [activeConcept]);
+
+  // Reactive Effect 2: Synchronize and generate the final layout of nodes (both active ring and background sectors)
+  useEffect(() => {
+    const rawConcepts = isMemoryMode ? memoryConcepts : ["love", "dream", "silence", "star", "home"];
+    const generatedNodes = buildAllNodes(activeConcept, constellation, rawConcepts, isMemoryMode);
+    
+    setNodes(prev => mergeNodes(prev, generatedNodes));
+    setSystemLogs(isMemoryMode ? "NEURAL MEMORY GRAPH UPDATED // RE-MAPPED" : "STANDARD HORIZON RESTORED");
+  }, [activeConcept, constellation, memoryConcepts, isMemoryMode]);
 
   // Handle active concept transitions & construct full beautiful AI constellation instantly
   const loadConstellation = (conceptName: string) => {
@@ -167,50 +325,6 @@ export default function App() {
       setConstellation(data);
       setActiveConcept(data.centralConcept);
       setSystemLogs(`NEURAL STABILIZATION COMPLETE // CONCEPT: ${data.centralConcept.toUpperCase()}`);
-
-      // Map constellation connections back to nodes or add them if they don't exist
-      setNodes(prevNodes => {
-        const updated = [...prevNodes];
-        
-        // Deactivate older nodes to focus on the active concept
-        updated.forEach(n => {
-          n.isActivated = false;
-        });
-
-        // Add or update coordinates for words in the active constellation
-        data.connections.forEach((conn, index) => {
-          const existing = updated.find(n => n.word.toLowerCase() === conn.word.toLowerCase() || (n.language === conn.language && n.concept === conceptName.toLowerCase()));
-          
-          if (existing) {
-            existing.isActivated = true;
-            existing.concept = conceptName.toLowerCase();
-          } else {
-            // Place in a beautiful ring structure around center
-            const angle = (index / data.connections.length) * Math.PI * 2;
-            const radius = 140 + Math.random() * 40;
-            const newId = `dyn-${Date.now()}-${index}`;
-            const glowColors = ["#ff5e7e", "#4cc9f0", "#72efdd", "#ffd166", "#fb8500", "#b388ff"];
-            
-            updated.push({
-              id: newId,
-              word: conn.word,
-              language: conn.language,
-              concept: conceptName.toLowerCase(),
-              x: Math.cos(angle) * radius,
-              y: Math.sin(angle) * radius,
-              currentX: 0, // start at center and explode out!
-              currentY: 0,
-              r: 20 + Math.random() * 6,
-              glow: glowColors[index % glowColors.length],
-              opacity: 0,
-              pulsePhase: Math.random() * Math.PI * 2,
-              isActivated: true
-            });
-          }
-        });
-
-        return updated;
-      });
 
       // Gently snap camera viewpoint back towards center to witness the majestic constellation structure
       setPanX(0);
@@ -628,17 +742,18 @@ export default function App() {
         ctx.stroke();
 
         // Core central concept name
+        const centralWord = getCentralWord();
         ctx.fillStyle = "#ffffff";
-        ctx.font = "300 26px var(--font-display)";
+        ctx.font = "300 28px var(--font-display)";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.letterSpacing = "0.2em";
-        ctx.fillText(activeConcept.toUpperCase(), 0, 0);
+        ctx.letterSpacing = "0.15em";
+        ctx.fillText(centralWord.toUpperCase(), 0, 0);
 
         // Core central label
         ctx.fillStyle = "rgba(255,255,255,0.3)";
         ctx.font = "600 7px var(--font-mono)";
-        ctx.fillText("SEMANTIC NUCLEUS", 0, -22);
+        ctx.fillText(`SEMANTIC NUCLEUS (${centerLanguage.toUpperCase()})`, 0, -22);
 
         ctx.restore();
       }
@@ -653,7 +768,7 @@ export default function App() {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [nodes, hoveredNode, activeConcept, dimensions]);
+  }, [nodes, hoveredNode, activeConcept, dimensions, centerLanguage, constellation]);
 
   return (
     <div className="relative w-full h-screen bg-[#050505] text-[#E5E7EB] font-sans overflow-hidden flex flex-col" id="applet-root">
@@ -771,6 +886,34 @@ export default function App() {
               </button>
             </div>
           )}
+
+          {/* Floating Central Language Quick Toggle HUD */}
+          {viewMode === "constellation" && constellation && (
+            <div className="absolute top-4 right-4 bg-black/75 backdrop-blur-md border border-white/10 rounded-xl p-3 max-w-[210px] space-y-2 pointer-events-auto z-10 shadow-[0_0_20px_rgba(0,0,0,0.8)]">
+              <span className="text-[8px] tracking-[0.2em] text-indigo-400 uppercase font-mono block">
+                Central Word Language / 核心语言
+              </span>
+              <div className="grid grid-cols-4 gap-1">
+                {AVAILABLE_LANGUAGES.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setCenterLanguage(lang.code);
+                      setSystemLogs(`CENTER NUCLEUS LANGUAGE SWITCHED TO: ${lang.code.toUpperCase()}`);
+                    }}
+                    className={`py-1 rounded text-[9px] font-mono tracking-wide border transition-all ${
+                      centerLanguage.toLowerCase() === lang.code.toLowerCase()
+                        ? "bg-indigo-600/35 border-indigo-400 text-white font-medium shadow-[0_0_8px_rgba(99,102,241,0.3)]"
+                        : "bg-white/5 border-white/5 text-white/40 hover:text-white/80 hover:bg-white/10"
+                    }`}
+                    title={lang.code}
+                  >
+                    {lang.abbrev}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Dynamic Sidebar: Shows nuanced semantic connections for constellation focus */}
@@ -801,34 +944,85 @@ export default function App() {
                 </p>
               </div>
 
+              {/* Central Language Dropdown Select */}
+              <div className="p-4 bg-white/[0.02] border border-white/5 rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[8px] tracking-widest text-indigo-400 uppercase font-mono flex items-center gap-1">
+                    <Globe className="w-3 h-3 text-indigo-400 animate-spin-slow" />
+                    Central Language / 核心显示语言
+                  </span>
+                  <span className="text-[8px] font-mono text-white/40 uppercase">
+                    Active: {centerLanguage}
+                  </span>
+                </div>
+                
+                <select
+                  value={centerLanguage}
+                  onChange={(e) => {
+                    setCenterLanguage(e.target.value);
+                    setSystemLogs(`CENTER NUCLEUS LANGUAGE SWITCHED TO: ${e.target.value.toUpperCase()}`);
+                  }}
+                  className="w-full bg-black/50 hover:bg-black/70 border border-white/10 rounded-lg px-3 py-2 text-xs font-mono tracking-wider text-white focus:outline-none focus:border-indigo-500/50 transition-colors cursor-pointer"
+                >
+                  {AVAILABLE_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code} className="bg-[#0f0f15] text-white">
+                      {lang.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-white/40 leading-normal font-sans">
+                  The central concept node on the canvas will instantly translate to this language. You can also click any card below to swap!
+                </p>
+              </div>
+
               <div className="space-y-4">
                 <span className="text-[10px] tracking-widest text-white/40 uppercase font-mono block">Cultural Resonance</span>
                 
-                {constellation.connections.map((conn, idx) => (
-                  <div key={idx} className="group p-3.5 rounded-lg border border-white/5 hover:border-white/10 bg-white/[0.01] hover:bg-white/[0.03] transition-all">
-                    <div className="flex justify-between items-center mb-1">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-base font-light text-white">{conn.word}</span>
-                        <span className="text-[9px] text-white/40 font-serif">/{conn.pronunciation}/</span>
+                {constellation.connections.map((conn, idx) => {
+                  const isCurrentlyCentral = centerLanguage.toLowerCase() === conn.language.toLowerCase();
+                  return (
+                    <div 
+                      key={idx} 
+                      onClick={() => {
+                        setCenterLanguage(conn.language);
+                        setSystemLogs(`CENTER NUCLEUS LANGUAGE SWITCHED TO: ${conn.language.toUpperCase()}`);
+                      }}
+                      className={`group p-3.5 rounded-lg border cursor-pointer transition-all ${
+                        isCurrentlyCentral 
+                          ? "border-indigo-500/40 bg-indigo-500/10 shadow-[0_0_15px_rgba(99,102,241,0.15)]" 
+                          : "border-white/5 hover:border-white/20 bg-white/[0.01] hover:bg-white/[0.04]"
+                      }`}
+                    >
+                      <div className="flex justify-between items-center mb-1">
+                        <div className="flex items-center space-x-2">
+                          <span className={`text-base font-light ${isCurrentlyCentral ? "text-indigo-300 font-normal" : "text-white"}`}>
+                            {conn.word}
+                          </span>
+                          <span className="text-[9px] text-white/40 font-serif">/{conn.pronunciation}/</span>
+                        </div>
+                        <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
+                          <span className={`text-[8px] font-mono tracking-wider px-1.5 py-0.5 rounded ${
+                            isCurrentlyCentral 
+                              ? "bg-indigo-500 text-white font-semibold" 
+                              : "text-white/30 bg-white/5 uppercase"
+                          }`}>
+                            {isCurrentlyCentral ? "CENTRAL" : conn.language.toUpperCase()}
+                          </span>
+                          <button 
+                            onClick={() => handleSpeakWord(conn.word, conn.language)}
+                            className="p-1 hover:bg-white/10 rounded text-white/40 hover:text-white transition-colors"
+                            title="Speak origin"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex items-center space-x-1">
-                        <span className="text-[8px] font-mono tracking-wider text-white/30 uppercase bg-white/5 px-1.5 py-0.5 rounded">
-                          {conn.language}
-                        </span>
-                        <button 
-                          onClick={() => handleSpeakWord(conn.word, conn.language)}
-                          className="p-1 hover:bg-white/10 rounded text-white/40 hover:text-white transition-colors"
-                          title="Speak origin"
-                        >
-                          <Volume2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      <p className="text-[11px] text-white/60 leading-relaxed font-sans font-light">
+                        {conn.nuance}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-white/60 leading-relaxed font-sans font-light">
-                      {conn.nuance}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -923,6 +1117,25 @@ export default function App() {
               Collective
             </button>
           </div>
+
+          {/* Neural Memory Mode Toggle */}
+          <button
+            onClick={() => {
+              const nextVal = !isMemoryMode;
+              setIsMemoryMode(nextVal);
+              localStorage.setItem("semantix_memory_mode", String(nextVal));
+              setSystemLogs(`NEURAL MEMORY MODE ${nextVal ? "ENABLED" : "DISABLED"}`);
+            }}
+            className={`px-3 py-1.5 rounded-full border border-white/10 text-[10px] tracking-widest font-mono uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
+              isMemoryMode 
+                ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/30 font-medium shadow-[0_0_15px_rgba(99,102,241,0.2)]" 
+                : "bg-white/5 text-white/40 hover:text-white/75"
+            }`}
+            title="Toggle whether explored words dynamically shape the galaxy"
+          >
+            <Brain className="w-3.5 h-3.5 animate-pulse" />
+            Memory: {isMemoryMode ? "Active" : "Off"}
+          </button>
 
           {/* Diagnostics readout */}
           <div className="hidden sm:block text-right border-r border-white/10 pr-4">
